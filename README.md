@@ -1,18 +1,29 @@
+<p align="center">
+  <img src="docs/images/logo.png" width="110" alt="Smart Reporting logo"/>
+</p>
+
 # Smart Reporting – Excel to Power BI
 
-**Turn any Excel file into a complete, client-ready analysis in one click.**
-An [n8n](https://n8n.io) workflow that reads any Excel workbook, checks the quality of the data, lets Google **Gemini** choose the right KPIs and charts, and generates:
+**Turn any Excel file into a complete, management-ready analysis in one click.**
+A local web app built with [n8n](https://n8n.io) and Google **Gemini**. You drop an Excel workbook, the workflow checks the quality of the data, Gemini chooses the right KPIs and charts, and you get:
 
-- a **Power BI report** (`.pbip` project) with DAX measures, charts, filters and brand colors,
-- a **written report** in **Word and PDF** (5–10 pages) with native charts, an executive summary, conclusions and recommendations,
+- an **interactive dashboard** (HTML, opens in any browser: KPIs, charts, tooltips, sorting, tabs),
+- a **Power BI report** (`.pbip` project) with DAX measures, a date table, year-over-year comparisons and conditional formatting,
+- a **written report** in **PDF and Word** with native charts, an executive summary, conclusions and recommendations,
+- a **PowerPoint deck** for management (one message per slide, native editable charts, action plan),
 - a **data quality review** with the impact of anomalies on the results.
 
-The report is automatically branded with the company **logo, colors and fonts**, and can follow the style of a **reference report**.
+Every output is branded with the company **logo and colors**.
 
 <p align="center">
-  <img src="docs/images/cover.png" width="31%" alt="Cover page"/>
-  <img src="docs/images/executive_summary.png" width="31%" alt="Executive summary"/>
-  <img src="docs/images/analysis.png" width="31%" alt="Detailed analysis"/>
+  <img src="docs/images/interface.png" width="49%" alt="App interface"/>
+  <img src="docs/images/dashboard.png" width="49%" alt="Interactive dashboard"/>
+</p>
+<p align="center">
+  <img src="docs/images/cover.png" width="24%" alt="Report cover"/>
+  <img src="docs/images/executive_summary.png" width="24%" alt="Executive summary"/>
+  <img src="docs/images/data_quality.png" width="24%" alt="Data and data quality"/>
+  <img src="docs/images/analysis.png" width="24%" alt="Detailed analysis"/>
 </p>
 
 > All company names, logos and figures in this repository are **fictional** and used for demonstration only.
@@ -21,117 +32,131 @@ The report is automatically branded with the company **logo, colors and fonts**,
 
 ## Why this project?
 
-Analysts spend a lot of time on the same steps: cleaning an Excel file, building a dashboard, then writing a report. This workflow automates the whole chain while keeping the numbers **reliable**:
+Analysts spend a lot of time on the same steps: cleaning an Excel file, building a dashboard, then writing a report and a presentation. This project automates the whole chain while keeping the numbers **reliable**:
 
-- **Numbers are computed by code, not by the AI.** Gemini decides *what* to analyse and *writes* the interpretation, but every figure in the reports is calculated by the workflow from the source file. This prevents hallucinated numbers.
-- **Every AI decision is validated.** DAX measures are checked (existing columns, allowed functions, balanced parentheses) before they reach Power BI. Invalid choices are dropped and listed in the report.
-- **Data quality comes first.** Duplicates, missing values, outliers, negative amounts, impossible percentages, inconsistent dates and broken links between sheets are detected and their impact on the KPIs is quantified.
+- **Numbers are computed by code, not by the AI.** Gemini decides *what* to analyse and *writes* the interpretation, but every figure is calculated by the workflow from the source file. This prevents hallucinated numbers.
+- **Every AI decision is validated.** DAX measures are checked (existing columns, allowed functions, balanced parentheses) and the calculation is recomputed from the DAX formula. Invalid choices are dropped and listed in the report.
+- **Data quality comes first.** Duplicates, missing values, outliers, negative amounts, impossible percentages, impossible dates and orphan references between sheets are detected, and their impact on the KPIs is quantified.
+- **Tested like a user acceptance test.** The test datasets include deliberate anomalies with an **answer key**, to check that the tool finds them.
 
 ## Features
 
 | Area | What it does |
 |---|---|
-| **Input** | Any `.xlsx` file, **multiple sheets** supported; column types (date, category, number) detected automatically; links between sheets detected automatically |
-| **Context** | Form with objective (overview, risks, comparison, trend, management presentation), free question, audience (manager, CFO, risk committee, client) and a confidentiality option |
-| **AI analysis** | Gemini identifies the type of data, creates **business KPIs as DAX measures** (rates, ratios, weighted averages, expected loss…) and chooses 3–7 relevant charts |
-| **Data quality** | 9 automatic checks + KPIs recomputed **with and without suspicious rows** |
-| **Power BI** | Generated `.pbip` project: dashboard page, slicer, "AI analysis" page, "Data quality" page, brand color theme |
-| **Written report** | Word + PDF, cover page, table of contents, KPI cards, one interpretation per chart, alerts, conclusions, prioritised recommendations, DAX appendix |
-| **Branding** | Logo (auto-cropped), colors extracted from the logo by Gemini, font, 4 cover styles (creative, banner, side band, minimal), style adapted to the company's sector, optional **reference PDF** to imitate |
-| **Delivery** | ZIP downloaded at the end of the form **and** sent by e-mail (Gmail) |
-| **Robustness** | Automatic retries and a second attempt if Gemini is overloaded; fallbacks for every AI step |
+| **App** | Local web page served by n8n: drag and drop the Excel file, choose the objective and the audience, ask a question, add a logo; results are downloaded from the page. A desktop shortcut starts n8n and opens the app |
+| **Input** | Any `.xlsx` file, **multiple sheets** supported; column types (date, category, number) and links between sheets detected automatically |
+| **AI analysis** | Gemini identifies the type of data, creates **business KPIs as DAX measures** and chooses up to 10 relevant charts; missing charts are completed automatically |
+| **Data quality** | Automatic checks + KPIs recomputed **with and without suspicious rows** |
+| **Interactive dashboard** | Self-contained HTML file: KPI cards with year-over-year change, SVG charts, tooltips, sort and table views, tabs (overview, analyses, data quality, action plan) |
+| **Power BI** | `.pbip` project: overview, detailed analysis, evolution (YTD and prior year), AI analysis and data quality pages; date table; waterfall charts sorted by value; conditional formatting (favorable in green, unfavorable in red, data bars); year slicer; brand theme |
+| **Written report** | PDF + Word: cover page, table of contents, KPI cards, a direct answer to the user's question, one interpretation per chart, growth vs prior year, alerts, conclusions, recommendations with owner and follow-up indicator |
+| **PowerPoint** | Management deck with native charts, one key message per slide and an action plan |
+| **Branding** | Logo (PNG or JPG, format checked from the file content), colors extracted from the logo by Gemini, optional reference PDF to imitate |
+| **Robustness** | Automatic retry if Gemini is overloaded; fallback titles and charts; dates outside a realistic range are ignored in time analyses |
 
 ## How it works
 
 ```mermaid
 flowchart LR
-    A[Form page 1<br/>Excel + objective + audience] --> B[Form page 2<br/>logo, reference PDF, style]
-    B --> C[Gemini<br/>brand theme]
+    A[Web app<br/>Excel + objective + logo] --> C[Gemini<br/>brand theme]
     C --> D[Read all sheets<br/>types, links, data quality]
     D --> E[Gemini<br/>KPIs DAX + charts]
-    E --> F[Generate Power BI .pbip<br/>+ compute all figures]
-    F --> G[Gemini<br/>write the report text]
-    G --> H[Build Word + PDF<br/>native charts, branding]
-    H --> I[ZIP]
-    I --> J[Download]
-    I --> K[E-mail]
+    E --> F[Validate plan, compute figures<br/>generate Power BI .pbip]
+    F --> G[Gemini<br/>write the analysis]
+    G --> H[Build PDF, Word,<br/>PowerPoint, dashboard]
+    H --> I[Files returned<br/>to the web app]
 ```
 
 | Step | n8n node | Role |
 |---|---|---|
-| 1 | `Formulaire de dépôt Excel` | Upload the Excel file and describe the need |
-| 2 | `Personnaliser le rapport` | Optional logo, reference report (PDF), style and layout instructions |
-| 3 | `Préparer la charte` → `Gemini : charte graphique` | Gemini reads the logo / reference and proposes colors, font and layout; the workflow enforces readability |
-| 4 | `Ouvrir l'Excel` → `Lire et profiler l'Excel` | Unzips the `.xlsx`, reads every sheet, detects types and links, runs the data quality checks |
-| 5 | `Gemini : indicateurs et graphiques` | Gemini proposes DAX measures, a structured equivalent of each calculation, and the charts |
+| 1 | `Page de l'interface` → `Afficher l'interface` | Serves the web app at `http://localhost:5678/webhook/smart-reporting` |
+| 2 | `Réception de l'interface` → `Formulaire de dépôt Excel` → `Personnaliser le rapport` | Receives the files and options from the app |
+| 3 | `Préparer la charte` → `Gemini : charte graphique` | Gemini reads the logo / reference and proposes colors and layout; the workflow enforces readability |
+| 4 | `Préparer l'Excel` → `Ouvrir l'Excel` → `Lire et profiler l'Excel` | Unzips the `.xlsx`, reads every sheet, detects types and links, runs the data quality checks |
+| 5 | `Gemini : indicateurs et graphiques` | Gemini proposes DAX measures and charts |
 | 6 | `Générer le rapport Power BI` | Validates the plan, computes every figure, builds the `.pbip` project (TMDL model + PBIR report) |
-| 7 | `Gemini : rédaction du rapport` | Gemini writes the report using **only** the computed figures |
-| 8 | `Rédiger le rapport Word et PDF` | Builds the `.docx` (native Word charts) and the `.pdf` (vector charts) |
-| 9 | `Créer le ZIP` → `Télécharger` / `Envoyer par e-mail` | Delivers the results |
+| 7 | `Gemini : rédaction du rapport` | Gemini writes the analysis using **only** the computed figures |
+| 8 | `Rédiger le rapport Word et PDF` | Builds the PDF, Word, PowerPoint and HTML dashboard |
+| 9 | `Préparer la réponse` → `Renvoyer les fichiers à l'interface` | Sends a ZIP and the documents back to the app |
 
-The JavaScript of every Code node is also available, commented, in [`src/nodes/`](src/nodes).
+The JavaScript of every Code node is available in [`src/nodes/`](src/nodes) and [`src/app/`](src/app).
 
 ## Repository structure
 
 ```
+├── app/                         # Web page, desktop launcher and icon (Windows)
 ├── workflow/
-│   └── smart-reporting-excel-to-powerbi.json   # n8n workflow to import
-├── src/nodes/                                   # Code nodes, readable version
+│   ├── smart-reporting-app.json   # Recommended: local web app version
+│   └── smart-reporting-form.json  # Alternative: n8n form version (download + Gmail)
+├── src/
+│   ├── nodes/                   # Code nodes shared by both versions
+│   └── app/                     # Code nodes specific to the web app
 ├── examples/
-│   ├── input/                                   # Test Excel files + fictional logo
-│   └── output/                                  # Sample Word and PDF reports
-└── docs/images/                                 # Screenshots
+│   ├── input/                   # Test datasets, answer keys, fictional logo
+│   └── output/                  # Sample PDF, Word, PowerPoint and dashboard
+└── docs/images/                 # Logo and screenshots
 ```
 
-## Installation
+## Installation (local, Windows)
 
-**Requirements:** an n8n instance (n8n Cloud or self-hosted), a free [Google AI Studio](https://aistudio.google.com) API key, Power BI Desktop (to open the `.pbip`), and optionally a Gmail account for e-mail delivery.
+**Requirements:** Node.js 24 LTS, a free [Google AI Studio](https://aistudio.google.com) API key, and Power BI Desktop to open the `.pbip`.
 
-1. **Import the workflow**: in n8n, *Create workflow* → *⋯* → *Import from File* → `workflow/smart-reporting-excel-to-powerbi.json`.
-2. **Add your Gemini API key** in the 5 Gemini nodes (header `x-goog-api-key`, replace `YOUR_GEMINI_API_KEY`).
-3. **(Optional) Connect Gmail** in the node `Envoyer le rapport par e-mail` (*Sign in with Google*).
-4. Click **Execute workflow** (test) or activate the workflow to get a permanent form URL.
+1. **Install n8n**: `npm install -g n8n@2.49.0` (n8n currently supports Node.js 20.19 to 24.x), then run `n8n` and open `http://localhost:5678`.
+2. **Import the workflow**: *Create workflow* → *⋯* → *Import from File* → `workflow/smart-reporting-app.json`.
+3. **Add your Gemini API key** in the 5 Gemini nodes (header `x-goog-api-key`, replace `YOUR_GEMINI_API_KEY`).
+4. **Save and publish** the workflow, then open `http://localhost:5678/webhook/smart-reporting`.
+5. *(Optional)* Copy the `app/` folder to your PC and double-click `Creer_raccourci_bureau.bat` to create a **Smart Reporting** desktop shortcut that starts n8n and opens the app.
 
 > ⚠️ Never commit your API key. If you export your workflow again, replace the key with a placeholder before pushing.
 
+The **form version** (`workflow/smart-reporting-form.json`) works the same way inside n8n forms, and can also send the ZIP by e-mail (connect Gmail in the node `Envoyer le rapport par e-mail`).
+
 ## Usage
 
-1. Open the form and upload an Excel file (try `examples/input/Test4_Banque_Multi_Feuilles.xlsx`).
+1. Open the app and drop an Excel file (try `examples/input/Test7_Groupe_Industriel_Pilotage_Complet.xlsx`).
 2. Choose the objective and the audience, and optionally ask a precise question.
-3. On page 2, add a logo (`examples/input/logo_fictional.png`), a reference PDF and a style.
-4. After 1–3 minutes, the ZIP is downloaded and e-mailed. It contains:
-   - `Rapport_IA.pbip` + folders → open in Power BI Desktop and click **Refresh**,
-   - `Rapport_ecrit.docx` and `Rapport_ecrit.pdf` → the written report.
+3. Optionally add a logo (`examples/input/logo_fictional.png`) and a reference PDF.
+4. After 1–3 minutes, the results appear in the app:
+   - **Interactive dashboard** → opens in a new browser tab,
+   - **PDF**, **Word** and **PowerPoint** → downloaded,
+   - **ZIP** with everything, including the Power BI project → extract it, open `Rapport_IA.pbip` in Power BI Desktop and click **Refresh**.
 
-> Keep the form tab open until the download starts. Extract the ZIP before opening the `.pbip`.
-
-### Test files
+### Test datasets
 
 | File | Case |
 |---|---|
-| `Test4_Banque_Multi_Feuilles.xlsx` | Credit portfolio, 3 linked sheets (clients, loans, ratings), with deliberate anomalies |
-| `Test5_Budget_Realise_Groupe_Industriel.xlsx` | Budget vs actual for an industrial group, 2 linked sheets |
+| `Test7_Groupe_Industriel_Pilotage_Complet.xlsx` | Industrial group, 5 linked sheets (entities, products, sales, costs, HR), 2 years, no anomaly |
+| `Test8_Groupe_Aurelis_3_ans.xlsx` | Large group over 3 years, many charts |
+| `Test9_Company_Interview_Case.xlsx` + `Test9_Answer_Key.xlsx` | Interview case with **19 planted anomalies** and their answer key |
+| `Test10_Retail_Interview_Case.xlsx` + `Test10_Answer_Key.xlsx` | Retail case with **5 planted anomalies** and their answer key |
+| `Test4_Banque_Multi_Feuilles.xlsx` | Credit portfolio, 3 linked sheets, with deliberate anomalies |
+| `Test5_Budget_Realise_Groupe_Industriel.xlsx` | Budget vs actual, waterfall of variances by department |
+| `Test6_Retail_Groupe_Multi_Annees.xlsx` | Retail group over several years |
 | `Test1` to `Test3`, `exemple_portefeuille.xlsx` | Budget comparison, HR headcount, credit risk, investment portfolio |
+
+Sample outputs generated from `Test7` are in [`examples/output/`](examples/output).
 
 ## Tech stack
 
-- **n8n** – orchestration (forms, HTTP, Code nodes in JavaScript, compression, Gmail)
-- **Google Gemini API** – multimodal analysis (data profile, logo, reference PDF) and report writing
+- **n8n** (self-hosted) – orchestration: webhooks, HTTP, Code nodes in JavaScript, compression
+- **Google Gemini API** – multimodal analysis (data profile, logo, reference PDF) and writing
 - **Power BI** – generated `.pbip` project: **TMDL** semantic model, **PBIR** report definition, **DAX** measures
-- **Office Open XML** – `.docx` generated from scratch with native charts (no library)
+- **Office Open XML** – `.docx` and `.pptx` generated from scratch with native charts (no library)
 - **PDF** – generated from scratch with vector charts, logo embedding (custom PNG decoder) and table of contents
+- **HTML / SVG** – self-contained interactive dashboard, no external dependency
 
 ## Data privacy
 
-With the **"Confidential data"** option, Gemini receives no sample rows, no original sheet names and no identifiers: only column statistics and short categories. Calculations always run on the full data inside n8n.
+The calculations run on your PC inside n8n. With the **"Confidential data"** option, Gemini receives no sample rows, no original sheet names and no identifiers: only column statistics and short categories.
 With the free Gemini tier, data sent to the API may be used by Google to improve its models: for real company data, use a paid API plan or an enterprise AI provider.
 
 ## Limitations
 
 - Excel `.xlsx` only (no `.xls` / `.csv`), up to 20,000 rows in total.
-- Gemini chooses among predefined chart types and layouts (by design, to guarantee that the files always open).
-- The free Gemini tier can be temporarily overloaded (handled by automatic retries).
-- The logo appears in Word and PDF, not inside the Power BI report.
+- Gemini chooses among predefined chart types and layouts (by design, so that the files always open).
+- The free Gemini tier can be temporarily overloaded (handled by an automatic retry).
+- The logo appears in the PDF, Word, PowerPoint and dashboard, not inside the Power BI report.
+- Personal project tested on fictional datasets; not used on real company data.
 
 ## Author
 
